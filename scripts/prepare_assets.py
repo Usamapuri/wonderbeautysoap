@@ -258,9 +258,16 @@ def client_videos(ffmpeg: str | None) -> None:
         try:
             subprocess.run([
                 ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
-                "-map", "0:v:0", "-vf", f"scale={width}:-2", "-c:v", "libx264",
-                "-preset", "slow", "-crf", "23", "-pix_fmt", "yuv420p", "-an",
-                "-movflags", "+faststart", str(pending),
+                # Tag BT.709 explicitly, on the frames (setparams) and the output (MP4 colr atom + H.264 VUI).
+                # From an untagged source FFmpeg otherwise writes "unspecified" primaries/transfer (the frame
+                # tags win over -color_* alone), which macOS and Windows hardware decoders render with a strong
+                # red/yellow cast while Linux looks fine (the Home hero, 2026-12-06).
+                "-map", "0:v:0", "-vf",
+                f"scale={width}:-2:out_color_matrix=bt709:out_range=tv,"
+                "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
+                "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-pix_fmt", "yuv420p", "-an",
+                "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
+                "-movflags", "+faststart+write_colr", str(pending),
             ], check=True)
             frame = subprocess.run([
                 ffmpeg, "-hide_banner", "-loglevel", "error", "-ss", str(timestamp),

@@ -14,6 +14,10 @@ import { ordersCta, site } from "./site"
 
 const art = "/brand-assets/home-hero-art"
 const motion = "/brand-assets/home-hero-motion"
+// The hero loops are replaced in place, so this suffix busts cached copies; bump it with each new file.
+// v2 (2026-12-06): the same frames, re-tagged BT.709 in the MP4 and the H.264 stream (they had no colr atom
+// and "unspecified" primaries/transfer, which macOS and Windows hardware decoders rendered red and yellow).
+const motionVersion = "?v=2"
 
 export const home = {
   // The Bolt prototype's opening (brief slide 4) over a full-screen moving picture (audit slides 1–2,
@@ -53,7 +57,7 @@ export const home = {
         clear: 54,
         floor: 69.6,
         under: 26.8,
-        loop: `${motion}/home-hero-plate-16x9.mp4`,
+        loop: `${motion}/home-hero-plate-16x9.mp4${motionVersion}`,
       },
       mobile: {
         background: `${art}/home-hero-mobile-background.webp`,
@@ -64,7 +68,7 @@ export const home = {
         anchor: { x: 9.5, y: 82 },
         clear: 51,
         floor: 37,
-        loop: `${motion}/home-hero-plate-9x16.mp4`,
+        loop: `${motion}/home-hero-plate-9x16.mp4${motionVersion}`,
       },
       alt: "Campaign image: a woman in a cream robe lathering a pink Wonder bar in a warm washroom, with Wonder Rose and Lavender boxes on the stone ledge beside her",
     } satisfies HeroArtContent as HeroArtContent,
