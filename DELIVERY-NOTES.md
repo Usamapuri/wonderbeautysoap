@@ -2,6 +2,12 @@
 
 Open placeholders, samples, interim assets and decisions, per brief §0 rule 3. Keep this current: the site cannot launch while anything under "Open placeholders" or "Samples" is reachable (`grep -rn "placeholder(\|sample: true" src/content`).
 
+## Home hero colour on macOS and Windows (2026-12-06)
+
+- On Macs (Safari) and Windows PCs, the Home hero loop showed a strong red and yellow cast. It looked correct on Linux. The hero stills had no colour profile and were fine. The cause was the two loops in `public/brand-assets/home-hero-motion/`. They had no `colr` atom in the MP4, and their H.264 stream marked primaries and transfer as "unspecified" (matrix only BT.709). Linux Chrome decodes in software and assumes BT.709. The hardware decoders on macOS and Windows guessed differently. Every other video on the site was already fully tagged.
+- Both loops were re-tagged as BT.709 (MP4 `colr nclx 1/1/1` plus the H.264 VUI) without re-encoding. The decoded frames are bit-identical to the old files. Their URLs now carry `?v=2` (`motionVersion` in `src/content/home.ts`), so cached copies are refetched.
+- `scripts/prepare_assets.py` now tags every video it encodes as BT.709, on the frames (`setparams`) and in the output. Recent FFmpeg takes the tags from the frames, so `-color_*` flags alone leave an untagged source "unspecified". To check a new video, run `ffmpeg -i file.mp4` and look for `yuv420p(tv, bt709, progressive)`. `bt709/unknown/unknown` means it needs re-tagging.
+
 ## Soap contour and flavour galleries (2026-11-27)
 
 - Each flavour gallery now shows Front, Back and Inside in one row, with Video on Lavender and Aloe Vera. The two side views were removed at the owner's request.
